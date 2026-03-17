@@ -1,0 +1,35 @@
+import numpy as np
+
+class Bandit:
+    def __init__(self, k=5):
+        self.k = k
+        self.probs = np.random.rand(k)
+
+    def pull(self, action):
+        return 1 if np.random.rand() < self.probs[action] else 0
+
+class Agent:
+    def __init__(self, k, epsilon=0.1):
+        self.k = k
+        self.epsilon = epsilon
+        self.q = np.zeros(k)
+        self.n = np.zeros(k)
+
+    def choose_action(self):
+        if np.random.rand() < self.epsilon:
+            return np.random.randint(self.k)
+        return np.argmax(self.q)
+
+    def update(self, action, reward):
+        self.n[action] += 1
+        self.q[action] += (reward - self.q[action]) / self.n[action]
+
+bandit = Bandit()
+agent = Agent(k=5)
+
+for _ in range(1000):
+    action = agent.choose_action()
+    reward = bandit.pull(action)
+    agent.update(action, reward)
+
+print("Estimated values:", agent.q)
